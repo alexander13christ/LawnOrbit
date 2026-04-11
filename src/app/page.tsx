@@ -7,6 +7,8 @@ import DemoChat from '@/components/DemoChat';
 export default function Home() {
   const [mounted, setMounted] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const [formSubmitting, setFormSubmitting] = useState(false);
+  const [formSubmitted, setFormSubmitted] = useState(false);
   const pageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -40,6 +42,32 @@ export default function Home() {
       const heading = section.querySelector('h2') || section;
       const top = heading.getBoundingClientRect().top + window.pageYOffset - 150;
       window.scrollTo({ top, behavior: 'smooth' });
+    }
+  };
+
+  const handleFormSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setFormSubmitting(true);
+    const form = e.currentTarget;
+    const formData = new FormData(form);
+
+    try {
+      await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: formData.get('name'),
+          business: formData.get('business'),
+          email: formData.get('email'),
+          phone: formData.get('phone'),
+          message: formData.get('message'),
+        }),
+      });
+      setFormSubmitted(true);
+    } catch {
+      alert('Something went wrong. Please try again.');
+    } finally {
+      setFormSubmitting(false);
     }
   };
 
@@ -478,92 +506,109 @@ export default function Home() {
               </p>
             </div>
 
-            <form className="scroll-animate scroll-animate-delay-3 bg-gradient-to-b from-gray-800/50 to-gray-900/50 rounded-2xl p-8 border border-white/5 backdrop-blur-sm">
-              <div className="grid md:grid-cols-2 gap-6 mb-6">
-                <div>
-                  <label htmlFor="name" className="block text-sm font-medium text-gray-300 mb-2">
-                    Name
-                  </label>
-                  <input
-                    type="text"
-                    id="name"
-                    name="name"
-                    className="w-full px-4 py-3 bg-gray-900/50 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all"
-                    placeholder="John Smith"
-                  />
+            {formSubmitted ? (
+              <div className="scroll-animate scroll-animate-delay-3 bg-gradient-to-b from-gray-800/50 to-gray-900/50 rounded-2xl p-8 border border-white/5 backdrop-blur-sm text-center">
+                <div className="w-16 h-16 mx-auto mb-4 bg-green-500/20 rounded-full flex items-center justify-center">
+                  <svg className="w-8 h-8 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  </svg>
                 </div>
-                <div>
-                  <label htmlFor="business" className="block text-sm font-medium text-gray-300 mb-2">
-                    Business Name
-                  </label>
-                  <input
-                    type="text"
-                    id="business"
-                    name="business"
-                    className="w-full px-4 py-3 bg-gray-900/50 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all"
-                    placeholder="Smith's Lawn Care"
-                  />
-                </div>
+                <h3 className="text-2xl font-bold text-white mb-2">Thank You!</h3>
+                <p className="text-gray-400">We&apos;ll be in touch within 24 hours to schedule your demo.</p>
               </div>
-
-              <div className="grid md:grid-cols-2 gap-6 mb-6">
-                <div>
-                  <label htmlFor="email" className="block text-sm font-medium text-gray-300 mb-2">
-                    Email
-                  </label>
-                  <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    className="w-full px-4 py-3 bg-gray-900/50 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all"
-                    placeholder="john@example.com"
-                  />
+            ) : (
+              <form onSubmit={handleFormSubmit} className="scroll-animate scroll-animate-delay-3 bg-gradient-to-b from-gray-800/50 to-gray-900/50 rounded-2xl p-8 border border-white/5 backdrop-blur-sm">
+                <div className="grid md:grid-cols-2 gap-6 mb-6">
+                  <div>
+                    <label htmlFor="name" className="block text-sm font-medium text-gray-300 mb-2">
+                      Name
+                    </label>
+                    <input
+                      type="text"
+                      id="name"
+                      name="name"
+                      required
+                      className="w-full px-4 py-3 bg-gray-900/50 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all"
+                      placeholder="John Smith"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="business" className="block text-sm font-medium text-gray-300 mb-2">
+                      Business Name
+                    </label>
+                    <input
+                      type="text"
+                      id="business"
+                      name="business"
+                      required
+                      className="w-full px-4 py-3 bg-gray-900/50 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all"
+                      placeholder="Smith's Lawn Care"
+                    />
+                  </div>
                 </div>
-                <div>
-                  <label htmlFor="phone" className="block text-sm font-medium text-gray-300 mb-2">
-                    Phone
-                  </label>
-                  <input
-                    type="tel"
-                    id="phone"
-                    name="phone"
-                    className="w-full px-4 py-3 bg-gray-900/50 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all"
-                    placeholder="(555) 123-4567"
-                  />
+
+                <div className="grid md:grid-cols-2 gap-6 mb-6">
+                  <div>
+                    <label htmlFor="email" className="block text-sm font-medium text-gray-300 mb-2">
+                      Email
+                    </label>
+                    <input
+                      type="email"
+                      id="email"
+                      name="email"
+                      required
+                      className="w-full px-4 py-3 bg-gray-900/50 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all"
+                      placeholder="john@example.com"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="phone" className="block text-sm font-medium text-gray-300 mb-2">
+                      Phone
+                    </label>
+                    <input
+                      type="tel"
+                      id="phone"
+                      name="phone"
+                      required
+                      className="w-full px-4 py-3 bg-gray-900/50 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all"
+                      placeholder="(555) 123-4567"
+                    />
+                  </div>
                 </div>
-              </div>
 
-              <div className="mb-6">
-                <label htmlFor="message" className="block text-sm font-medium text-gray-300 mb-2">
-                  Message <span className="text-gray-500 font-normal">(optional)</span>
-                </label>
-                <textarea
-                  id="message"
-                  name="message"
-                  rows={4}
-                  className="w-full px-4 py-3 bg-gray-900/50 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all resize-none"
-                  placeholder="Tell us about your business..."
-                ></textarea>
-              </div>
+                <div className="mb-6">
+                  <label htmlFor="message" className="block text-sm font-medium text-gray-300 mb-2">
+                    Message <span className="text-gray-500 font-normal">(optional)</span>
+                  </label>
+                  <textarea
+                    id="message"
+                    name="message"
+                    rows={4}
+                    className="w-full px-4 py-3 bg-gray-900/50 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all resize-none"
+                    placeholder="Tell us about your business..."
+                  ></textarea>
+                </div>
 
-              <button
-                type="submit"
-                className="w-full py-4 bg-gradient-to-r from-green-400 to-emerald-500 text-gray-900 font-semibold rounded-xl hover:shadow-lg hover:shadow-green-500/25 transition-all"
-              >
-                Book a Demo
-              </button>
-
-              <p className="text-center text-gray-500 text-sm mt-4">
-                Have questions first?{' '}
-                <a
-                  href="#faq"
-                  onClick={(e) => handleNavClick(e, '#faq')}
-                  className="text-green-400 hover:underline"
+                <button
+                  type="submit"
+                  disabled={formSubmitting}
+                  className="w-full py-4 bg-gradient-to-r from-green-400 to-emerald-500 text-gray-900 font-semibold rounded-xl hover:shadow-lg hover:shadow-green-500/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  Browse our FAQ
-                </a>
-              </p>
-            </form>
+                  {formSubmitting ? 'Sending...' : 'Book a Demo'}
+                </button>
+
+                <p className="text-center text-gray-500 text-sm mt-4">
+                  Have questions first?{' '}
+                  <a
+                    href="#faq"
+                    onClick={(e) => handleNavClick(e, '#faq')}
+                    className="text-green-400 hover:underline"
+                  >
+                    Browse our FAQ
+                  </a>
+                </p>
+              </form>
+            )}
           </div>
         </div>
       </section>
